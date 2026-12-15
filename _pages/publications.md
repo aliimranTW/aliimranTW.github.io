@@ -13,8 +13,8 @@ nav_order: 2
 
 {% include bib_search.liquid %}
 
-<div class="publications">
+<div class="publications pub-grid">
 
-{% bibliography %}
+{% bibliography --group_by none --template bib_card %}
 
 </div>

@@ -33,7 +33,7 @@ Contributed to the development of a software stack for a fleet of 8 Clearpath mo
 ---
 
 <details>
-<summary><strong>DESSAIM: Decentralized Swarm Coordination</strong> — Best Video Award, ICRA 2025 - Field Robotics Workshop paper ICRA 2024</summary>
+<summary><strong>DESSAIM: Decentralized Swarm Coordination</strong> — Best Video Award, ICRA 2025 - Field Robotics Workshop paper ICRA 2024 - npj Robotics (under review)</summary>
 
 <div class="mt-3">
 <div class="float-right ml-3 mb-2" style="width: 40%; max-width: 420px;">
@@ -43,6 +43,16 @@ Contributed to the development of a software stack for a fleet of 8 Clearpath mo
 Collaborated on a multi-agent system comprising micro-robots, indoor drones, and mobile manipulators for live performances. I worked on the engineering team responsible for the system's decentralized control .
 
 <em>Awarded Best Video at ICRA 2025.</em> | <a href="https://initrobots.ca/en/researches/ecriture-choregraphique-des-esssaims">Project Page</a>
+
+<strong>Reality and Perceptual Gaps in Expressive Swarm Robotics</strong> (under review at npj Robotics)
+
+We deployed the same decentralized coordination code on three very different swarms (tabletop robots, indoor drones, and human-scale mobile manipulators) during live artistic performances, and surveyed the audience.
+
+* <strong>Reality gap:</strong> The algorithms ran reliably on all three platforms, but the robots' physical bodies changed the visible motion. Movements took more than three times as long, and trajectories changed shape.
+* <strong>Perceptual gap:</strong> How audiences interpreted the swarm, and how they felt about it, depended strongly on the robots' physical form, and those two responses did not move together.
+* <strong>Takeaway:</strong> Closing the reality gap is not enough; it does not guarantee that people will read the collective motion the way it was intended.
+
+Paper: <a href="https://arxiv.org/abs/2611.05244">arXiv</a>
 
 <div class="clearfix"></div>
 </div>
