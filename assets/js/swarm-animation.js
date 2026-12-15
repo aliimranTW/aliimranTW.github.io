@@ -5,19 +5,19 @@
 
 (function() {
     'use strict';
-    
+
     // Disable swarm animation on mobile devices (no mouse interaction anyway)
-    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) 
+    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
         || (window.matchMedia && window.matchMedia('(max-width: 768px)').matches)
         || ('ontouchstart' in window && !window.matchMedia('(pointer: fine)').matches);
-    
+
     if (isMobile) return;
-    
+
     const canvas = document.getElementById('swarm-canvas');
     if (!canvas) return;
-    
-    const ctx = canvas.getContext('2d');
-    
+
+    const ctx = canvas.getContext('2d', { alpha: true });
+
     let mouse = { x: null, y: null };
     let lastMouse = { x: null, y: null };
     let mouseStillTime = 0;
@@ -25,75 +25,103 @@
     const robots = [];
     const NUM_ROBOTS = 50;
     const ROBOT_OPACITY = 0.1;
-    
+
     // Pulsation settings
     let pulsePhase = 0;
     const PULSE_SPEED = 0.02;
     const CONVERGE_THRESHOLD = 100;
     const STILL_TIME_THRESHOLD = 60;
-    
+
     // Delta time for consistent speed across displays
     let lastTime = performance.now();
     const TARGET_FPS = 60;
     const TARGET_FRAME_TIME = 1000 / TARGET_FPS;
-    
-    // Get computed background color from body to match theme
-    function getBackgroundColor() {
-        const bodyStyle = getComputedStyle(document.body);
-        return bodyStyle.backgroundColor || 'rgba(245, 245, 245, 0.3)';
+    const MAX_DELTA_MULTIPLIER = 3; // avoid huge jumps after tab switches / hiccups
+
+    // Performance: cap the number of pixels the canvas actually renders.
+    // The full-screen trail fill each frame costs O(pixels), so on large
+    // monitors we render at a lower internal resolution and let CSS scale it up.
+    // The robots are faint (10% opacity), so the softness is not noticeable.
+    const MAX_RENDER_PIXELS = 1280 * 960;
+
+    // Logical (CSS pixel) size of the simulation area
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+
+    // Precomputed squared distances for neighbor checks
+    const SEP_DIST_SQ = 30 * 30;
+    const ALIGN_DIST_SQ = 60 * 60;
+    const COH_DIST_SQ = 80 * 80;
+    const WANDER_SEP_DIST_SQ = 25 * 25;
+
+    // Cached trail fill style (recomputed only when the theme changes)
+    let trailFillStyle = 'rgba(245, 245, 245, 0.3)';
+
+    function updateTrailFillStyle() {
+        const bgColor = getComputedStyle(document.body).backgroundColor || '';
+        const parts = bgColor.match(/[\d.]+/g);
+        if (parts && parts.length >= 3) {
+            trailFillStyle = `rgba(${parts[0]}, ${parts[1]}, ${parts[2]}, 0.3)`;
+        } else {
+            trailFillStyle = 'rgba(245, 245, 245, 0.3)';
+        }
     }
-    
-    // Get theme color for robots
-    function getThemeColor() {
-        const root = getComputedStyle(document.documentElement);
-        return root.getPropertyValue('--global-theme-color').trim() || '#2c3e50';
-    }
-    
-    // Resize canvas to window (accounting for device pixel ratio for sharpness, but keeping logical size)
+
+    // Resize canvas to window, capping the internal render resolution
     function resizeCanvas() {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
+        width = window.innerWidth;
+        height = window.innerHeight;
+        const scale = Math.min(1, Math.sqrt(MAX_RENDER_PIXELS / (width * height)));
+        canvas.width = Math.round(width * scale);
+        canvas.height = Math.round(height * scale);
+        // Draw in logical coordinates; the transform maps them to the smaller backing store
+        ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
     }
+
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(resizeCanvas, 100);
+    });
     resizeCanvas();
-    window.addEventListener('resize', resizeCanvas);
-    
+
     // Track mouse position
     window.addEventListener('mousemove', (e) => {
         mouse.x = e.clientX;
         mouse.y = e.clientY;
         mouseOnScreen = true;
     });
-    
+
     // Detect mouse leaving the screen
     document.addEventListener('mouseleave', () => {
         mouseOnScreen = false;
         mouse.x = null;
         mouse.y = null;
     });
-    
+
     // Detect mouse entering the screen
     document.addEventListener('mouseenter', () => {
         mouseOnScreen = true;
     });
-    
+
     // Check if swarm is centered around mouse
     function isSwarmCentered() {
         if (mouse.x === null || mouse.y === null) return false;
-        
+
         let totalDist = 0;
-        for (let robot of robots) {
-            const dx = robot.x - mouse.x;
-            const dy = robot.y - mouse.y;
+        for (let i = 0; i < robots.length; i++) {
+            const dx = robots[i].x - mouse.x;
+            const dy = robots[i].y - mouse.y;
             totalDist += Math.sqrt(dx * dx + dy * dy);
         }
         const avgDist = totalDist / robots.length;
         return avgDist < CONVERGE_THRESHOLD;
     }
-    
+
     // Check if mouse is still
-    function checkMouseStill() {
+    function checkMouseStill(deltaMultiplier) {
         if (mouse.x === lastMouse.x && mouse.y === lastMouse.y) {
-            mouseStillTime++;
+            mouseStillTime += deltaMultiplier;
         } else {
             mouseStillTime = 0;
         }
@@ -101,12 +129,12 @@
         lastMouse.y = mouse.y;
         return mouseStillTime > STILL_TIME_THRESHOLD;
     }
-    
+
     // Robot class
     class Robot {
         constructor() {
-            this.x = Math.random() * canvas.width;
-            this.y = Math.random() * canvas.height;
+            this.x = Math.random() * width;
+            this.y = Math.random() * height;
             this.vx = (Math.random() - 0.5) * 2;
             this.vy = (Math.random() - 0.5) * 2;
             this.radius = 12;
@@ -114,39 +142,42 @@
             this.baseColor = 200 + Math.random() * 40;
             this.wanderAngle = Math.random() * Math.PI * 2;
         }
-        
+
         update(robots, pulseForce, deltaMultiplier = 1) {
+            const padding = this.radius;
+            const bounce = 0.8;
+
             if (mouseOnScreen && mouse.x !== null && mouse.y !== null) {
                 // === FLOCKING MODE (mouse on screen) ===
-                
-                // Flocking behaviors
+
                 let sepX = 0, sepY = 0, sepCount = 0;
                 let alignX = 0, alignY = 0, alignCount = 0;
                 let cohX = 0, cohY = 0, cohCount = 0;
-                
-                for (let other of robots) {
+
+                for (let i = 0; i < robots.length; i++) {
+                    const other = robots[i];
                     if (other === this) continue;
                     const dx = other.x - this.x;
                     const dy = other.y - this.y;
-                    const dist = Math.sqrt(dx * dx + dy * dy);
-                    
-                    if (dist < 30) {
+                    const distSq = dx * dx + dy * dy;
+                    if (distSq >= COH_DIST_SQ) continue; // outside every radius
+
+                    if (distSq < SEP_DIST_SQ && distSq > 0) {
+                        const dist = Math.sqrt(distSq);
                         sepX -= dx / dist;
                         sepY -= dy / dist;
                         sepCount++;
                     }
-                    if (dist < 60) {
+                    if (distSq < ALIGN_DIST_SQ) {
                         alignX += other.vx;
                         alignY += other.vy;
                         alignCount++;
                     }
-                    if (dist < 80) {
-                        cohX += other.x;
-                        cohY += other.y;
-                        cohCount++;
-                    }
+                    cohX += other.x;
+                    cohY += other.y;
+                    cohCount++;
                 }
-                
+
                 if (sepCount > 0) {
                     this.vx += sepX * 0.05;
                     this.vy += sepY * 0.05;
@@ -161,15 +192,15 @@
                     this.vx += (avgX - this.x) * 0.001;
                     this.vy += (avgY - this.y) * 0.001;
                 }
-                
+
                 // Mouse attraction with pulsation
                 const dx = mouse.x - this.x;
                 const dy = mouse.y - this.y;
                 const dist = Math.sqrt(dx * dx + dy * dy);
-                
+
                 if (dist > 0) {
-                    let attractionStrength = 0.08;
-                    
+                    const attractionStrength = 0.08;
+
                     if (pulseForce !== 0) {
                         if (pulseForce > 0) {
                             this.vx -= (dx / dist) * pulseForce * 0.25;
@@ -183,47 +214,41 @@
                         this.vy += (dy / dist) * attractionStrength;
                     }
                 }
-                
+
                 // Bounce off walls in flocking mode
-                const bounce = 0.8;
-                const padding = this.radius;
-                
                 if (this.x <= padding) {
                     this.x = padding;
                     this.vx *= -bounce;
                 }
-                if (this.x >= canvas.width - padding) {
-                    this.x = canvas.width - padding;
+                if (this.x >= width - padding) {
+                    this.x = width - padding;
                     this.vx *= -bounce;
                 }
                 if (this.y <= padding) {
                     this.y = padding;
                     this.vy *= -bounce;
                 }
-                if (this.y >= canvas.height - padding) {
-                    this.y = canvas.height - padding;
+                if (this.y >= height - padding) {
+                    this.y = height - padding;
                     this.vy *= -bounce;
                 }
-                
+
             } else {
                 // === WANDERING MODE (mouse off screen) ===
-                
+
                 // Random wandering: slowly change direction
                 this.wanderAngle += (Math.random() - 0.5) * 0.3;
                 this.vx += Math.cos(this.wanderAngle) * 0.02;
                 this.vy += Math.sin(this.wanderAngle) * 0.02;
-                
+
                 // Bounce off walls
-                const bounce = 0.8;
-                const padding = this.radius;
-                
                 if (this.x <= padding) {
                     this.x = padding;
                     this.vx *= -bounce;
                     this.wanderAngle = Math.random() * Math.PI - Math.PI / 2; // Face right
                 }
-                if (this.x >= canvas.width - padding) {
-                    this.x = canvas.width - padding;
+                if (this.x >= width - padding) {
+                    this.x = width - padding;
                     this.vx *= -bounce;
                     this.wanderAngle = Math.random() * Math.PI + Math.PI / 2; // Face left
                 }
@@ -232,134 +257,153 @@
                     this.vy *= -bounce;
                     this.wanderAngle = Math.random() * Math.PI; // Face down
                 }
-                if (this.y >= canvas.height - padding) {
-                    this.y = canvas.height - padding;
+                if (this.y >= height - padding) {
+                    this.y = height - padding;
                     this.vy *= -bounce;
                     this.wanderAngle = -Math.random() * Math.PI; // Face up
                 }
-                
+
                 // Light separation to avoid clustering
-                for (let other of robots) {
+                for (let i = 0; i < robots.length; i++) {
+                    const other = robots[i];
                     if (other === this) continue;
                     const dx = other.x - this.x;
                     const dy = other.y - this.y;
-                    const dist = Math.sqrt(dx * dx + dy * dy);
-                    
-                    if (dist < 25 && dist > 0) {
+                    const distSq = dx * dx + dy * dy;
+
+                    if (distSq < WANDER_SEP_DIST_SQ && distSq > 0) {
+                        const dist = Math.sqrt(distSq);
                         this.vx -= (dx / dist) * 0.03;
                         this.vy -= (dy / dist) * 0.03;
                     }
                 }
             }
-            
+
             // Dynamic max speed based on pulse
             const currentMaxSpeed = this.maxSpeed + Math.abs(pulseForce) * 1;
-            
+
             // Limit speed
             const speed = Math.sqrt(this.vx * this.vx + this.vy * this.vy);
             if (speed > currentMaxSpeed) {
                 this.vx = (this.vx / speed) * currentMaxSpeed;
                 this.vy = (this.vy / speed) * currentMaxSpeed;
             }
-            
+
             // Minimum speed in wandering mode
             if (!mouseOnScreen && speed < 0.5) {
                 this.vx += Math.cos(this.wanderAngle) * 0.1;
                 this.vy += Math.sin(this.wanderAngle) * 0.1;
             }
-            
+
             // Update position (scaled by delta time for consistent speed across displays)
             this.x += this.vx * deltaMultiplier;
             this.y += this.vy * deltaMultiplier;
         }
-        
-        draw(pulseForce) {
-            // Dynamic color based on pulse phase
+
+        // Draws the glow and body. Direction lines are batched separately in animate().
+        draw(pulseForce, absPulse) {
             const hue = this.baseColor + pulseForce * 30;
             const lightness = 50 + pulseForce * 10;
-            
-            // Dynamic size based on pulse
-            const currentRadius = this.radius + Math.abs(pulseForce) * 4;
-            
-            // Draw glow effect during pulse
-            if (Math.abs(pulseForce) > 0.3) {
+            const currentRadius = this.radius + absPulse * 4;
+
+            // Glow effect during pulse
+            if (absPulse > 0.3) {
                 ctx.beginPath();
                 ctx.arc(this.x, this.y, currentRadius * 2, 0, Math.PI * 2);
                 ctx.fillStyle = `hsla(${hue}, 70%, 50%, ${ROBOT_OPACITY * 0.3})`;
                 ctx.fill();
             }
-            
-            // Draw robot body with transparency
+
+            // Robot body
             ctx.beginPath();
             ctx.arc(this.x, this.y, currentRadius, 0, Math.PI * 2);
             ctx.fillStyle = `hsla(${hue}, 70%, ${lightness}%, ${ROBOT_OPACITY})`;
             ctx.fill();
-            
-            // Draw direction indicator with transparency
-            const angle = Math.atan2(this.vy, this.vx);
-            ctx.beginPath();
-            ctx.moveTo(this.x, this.y);
-            ctx.lineTo(
-                this.x + Math.cos(angle) * currentRadius * 2,
-                this.y + Math.sin(angle) * currentRadius * 2
-            );
-            ctx.strokeStyle = `rgba(44, 62, 80, ${ROBOT_OPACITY})`;
-            ctx.lineWidth = 2;
-            ctx.stroke();
         }
     }
-    
+
     // Create robots
     for (let i = 0; i < NUM_ROBOTS; i++) {
         robots.push(new Robot());
     }
-    
+
+    const DIRECTION_STROKE = `rgba(44, 62, 80, ${ROBOT_OPACITY})`;
+
     // Animation loop
     function animate(currentTime) {
-        // Calculate delta time for consistent speed across all display sizes
+        // Delta time for consistent speed, clamped so a long pause doesn't teleport robots
         const deltaTime = currentTime - lastTime;
         lastTime = currentTime;
-        const deltaMultiplier = deltaTime / TARGET_FRAME_TIME;
-        
-        // Use semi-transparent background for trail effect
-        const bgColor = getBackgroundColor();
-        // Parse the background color and add transparency
-        if (bgColor.startsWith('rgb(')) {
-            const rgb = bgColor.match(/\d+/g);
-            ctx.fillStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.3)`;
-        } else if (bgColor.startsWith('rgba(')) {
-            const rgba = bgColor.match(/[\d.]+/g);
-            ctx.fillStyle = `rgba(${rgba[0]}, ${rgba[1]}, ${rgba[2]}, 0.3)`;
-        } else {
-            ctx.fillStyle = 'rgba(245, 245, 245, 0.3)';
-        }
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        
+        const deltaMultiplier = Math.min(Math.max(deltaTime / TARGET_FRAME_TIME, 0), MAX_DELTA_MULTIPLIER);
+
+        // Semi-transparent background fill for the trail effect
+        ctx.fillStyle = trailFillStyle;
+        ctx.fillRect(0, 0, width, height);
+
         // Check if we should pulse
-        const mouseIsStill = checkMouseStill();
+        const mouseIsStill = checkMouseStill(deltaMultiplier);
         const swarmCentered = isSwarmCentered();
-        
+
         let pulseForce = 0;
-        
+
         if (mouseOnScreen && mouseIsStill && swarmCentered) {
             pulsePhase += PULSE_SPEED * deltaMultiplier;
             pulseForce = Math.sin(pulsePhase);
         } else {
             pulsePhase = 0;
         }
-        
-        for (let robot of robots) {
-            robot.update(robots, pulseForce, deltaMultiplier);
-            robot.draw(pulseForce);
+        const absPulse = Math.abs(pulseForce);
+
+        for (let i = 0; i < robots.length; i++) {
+            robots[i].update(robots, pulseForce, deltaMultiplier);
+            robots[i].draw(pulseForce, absPulse);
         }
-        
+
+        // All direction indicators share one style, so draw them in a single path
+        const lineLen = (12 + absPulse * 4) * 2;
+        ctx.beginPath();
+        for (let i = 0; i < robots.length; i++) {
+            const r = robots[i];
+            const speed = Math.sqrt(r.vx * r.vx + r.vy * r.vy);
+            if (speed === 0) continue;
+            ctx.moveTo(r.x, r.y);
+            ctx.lineTo(r.x + (r.vx / speed) * lineLen, r.y + (r.vy / speed) * lineLen);
+        }
+        ctx.strokeStyle = DIRECTION_STROKE;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
         requestAnimationFrame(animate);
     }
-    
+
+    function start() {
+        updateTrailFillStyle();
+
+        // Recompute the trail color only when the theme changes. The theme switch
+        // animates the background (~500ms in theme.js), so read it again afterwards.
+        let themeTimer = null;
+        const onThemeChange = () => {
+            updateTrailFillStyle();
+            clearTimeout(themeTimer);
+            themeTimer = setTimeout(updateTrailFillStyle, 600);
+        };
+        new MutationObserver(onThemeChange).observe(document.documentElement, {
+            attributes: true,
+            attributeFilter: ['data-theme'],
+        });
+        if (window.matchMedia) {
+            const mq = window.matchMedia('(prefers-color-scheme: dark)');
+            if (mq.addEventListener) mq.addEventListener('change', onThemeChange);
+        }
+
+        lastTime = performance.now();
+        requestAnimationFrame(animate);
+    }
+
     // Start animation when DOM is ready
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', () => requestAnimationFrame(animate));
+        document.addEventListener('DOMContentLoaded', start);
     } else {
-        requestAnimationFrame(animate);
+        start();
     }
 })();
