@@ -15,7 +15,7 @@ I am interested in working on making robots function reliably in the real world.
 <details>
 <summary><strong>ROS2 Stack for a Mobile Fleet</strong> — Lab Infrastructure</summary>
 
-<div class="mt-3">
+<div class="mt-3" markdown="1">
 <div class="float-right ml-3 mb-2" style="width: 40%; max-width: 420px;">
     {% include figure.liquid loading="eager" path="assets/img/dingos.png" title="Clearpath Dingo fleet" class="img-fluid rounded z-depth-1" %}
 </div>
@@ -33,16 +33,16 @@ Contributed to the development of a software stack for a fleet of 8 Clearpath mo
 ---
 
 <details>
-<summary><strong>DESSAIM: Decentralized Swarm Coordination</strong> — Best Video Award, ICRA 2025 - Field Robotics Workshop paper ICRA 2024 - npj Robotics (under review)</summary>
+<summary><strong>DESSAIM: Decentralized Swarm Coordination</strong> — Video Presentation Award, Arts in Robotics, ICRA 2025 - Field Robotics Workshop paper ICRA 2024 - npj Robotics (under review)</summary>
 
-<div class="mt-3">
+<div class="mt-3" markdown="1">
 <div class="float-right ml-3 mb-2" style="width: 40%; max-width: 420px;">
     {% include figure.liquid loading="eager" path="assets/img/Doodies.jpg" title="DESSAIM performance" class="img-fluid rounded z-depth-1" %}
 </div>
 
 Collaborated on a multi-agent system comprising micro-robots, indoor drones, and mobile manipulators for live performances. I worked on the engineering team responsible for the system's decentralized control .
 
-<em>Awarded Best Video at ICRA 2025.</em> | <a href="https://initrobots.ca/en/researches/ecriture-choregraphique-des-esssaims">Project Page</a>
+<em>Won the Video Presentation Award in the Arts in Robotics program at ICRA 2025.</em> &#124; <a href="https://initrobots.ca/en/researches/ecriture-choregraphique-des-esssaims">Project Page</a>
 
 <strong>Reality and Perceptual Gaps in Expressive Swarm Robotics</strong> (under review at npj Robotics)
 
@@ -63,7 +63,7 @@ Paper: <a href="https://arxiv.org/abs/2611.05244">arXiv</a>
 <details>
 <summary><strong>Benchmarking Open-Vocabulary Models for Construction</strong> — ISARC 2025</summary>
 
-<div class="mt-3">
+<div class="mt-3" markdown="1">
 <div class="float-right ml-3 mb-2" style="width: 33.33%; max-width: 420px;">
     {% include figure.liquid loading="eager" path="assets/img/Robotic_Platform.jpg" title="Journeybot platform" class="img-fluid rounded z-depth-1" %}
 </div>
@@ -86,7 +86,7 @@ Paper: <a href="https://arxiv.org/abs/2501.09267">arXiv</a>
 <details>
 <summary><strong>Spectral Analysis for Bio-Inspired Sensing</strong> — Agricultural Robotics</summary>
 
-<div class="mt-3">
+<div class="mt-3" markdown="1">
 <div class="float-right ml-3 mb-2" style="width: 33.33%; max-width: 420px;">
     {% include figure.liquid loading="eager" path="assets/img/see_bee.jpg" title="UV sensing for agriculture" class="img-fluid rounded z-depth-1" %}
 </div>

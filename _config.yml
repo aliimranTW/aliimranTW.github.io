@@ -131,16 +131,17 @@ disqus_shortname: al-folio # put your disqus shortname
 # you can display them in your blog by adding a link to the RSS feed.
 # Optional: Set default categories and tags for posts from each source.
 external_sources:
-  - name: medium.com
-    rss_url: https://medium.com/@al-folio/feed
-    categories: [external-posts]
-    tags: [medium]
-  - name: Google Blog
-    posts:
-      - url: https://blog.google/technology/ai/google-gemini-update-flash-ai-assistant-io-2024/
-        published_date: 2024-05-14
-    categories: [external-posts]
-    tags: [google]
+  # al-folio demo feeds, switched off
+  # - name: medium.com
+  #   rss_url: https://medium.com/@al-folio/feed
+  #   categories: [external-posts]
+  #   tags: [medium]
+  # - name: Google Blog
+  #   posts:
+  #     - url: https://blog.google/technology/ai/google-gemini-update-flash-ai-assistant-io-2024/
+  #       published_date: 2024-05-14
+  #   categories: [external-posts]
+  #   tags: [google]
 
 # -----------------------------------------------------------------------------
 # Newsletter
@@ -204,6 +205,17 @@ exclude:
   - README.md
   - readme_preview/
   - vendor
+  # al-folio docs and demo files that should not be public on this site
+  - AGENTS.md
+  - ANALYTICS.md
+  - QUICKSTART.md
+  - SEO.md
+  - TROUBLESHOOTING.md
+  - assets/html/relativity.html
+  - assets/jupyter/blog.ipynb
+  - assets/pdf/example_pdf.pdf
+  - assets/plotly/demo.html
+  - assets/rendercv/rendercv_output/Albert_Einstein_CV.pdf
 keep_files:
   - CNAME
   - .nojekyll

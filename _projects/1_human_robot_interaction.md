@@ -27,7 +27,7 @@ Human activity recognition is a crucial capability for effective, AI-assisted re
 <details>
 <summary><strong>Decentralized Perception for Human Intent Prediction — IEEE RA-L | IROS 2025</strong></summary>
 
-<div class="mt-3">
+<div class="mt-3" markdown="1">
 <div class="float-right ml-3 mb-2" style="width: 33.33%; max-width: 420px;">
     {% include figure.liquid loading="eager" path="assets/img/publication_preview/ral1.png" title="Decentralized shared perception for intent prediction" class="img-fluid rounded z-depth-1" %}
 </div> 
@@ -44,7 +44,7 @@ Key contributions:
 - Empirical results showing improved accuracy with more robots and longer temporal context.
 
 <p>
-Explore this <a href="https://initrobots.ca/spwi">page</a> to dive deeper into the workings of this model. Read the paper <a href="https://example.com/paper-link">here</a>. For an overview, see the video below (it may take a while to load).
+Explore this <a href="https://initrobots.ca/spwi">page</a> to dive deeper into the workings of this model. Read the paper <a href="https://doi.org/10.1109/LRA.2025.3566610">here</a> (<a href="https://arxiv.org/abs/2501.04193">free preprint</a>). For an overview, see the video below (it may take a while to load).
 </p>
 
 <div class="row mt-3">

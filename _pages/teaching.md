@@ -90,17 +90,17 @@ Working closely with professional artists and choreographers, the team develops 
 
 ---
 
-## ICRA 2024 Workshop — Robot & Art
+## ICRA 2024 Tutorial — Choreographic Swarms
 <div class="row align-items-center">
 <div class="col-md-5">
-{% include figure.liquid loading="eager" path="assets/img/icra.JPG" title="ICRA Workshop" class="img-fluid rounded z-depth-1" %}
+{% include figure.liquid loading="eager" path="assets/img/icra.JPG" title="ICRA Tutorial" class="img-fluid rounded z-depth-1" %}
 </div>
 <div class="col-md-7">
 <p>
-I was part of the organizing team for the <strong>Robot and Art Workshop</strong> at <em>IEEE ICRA 2024</em>, which brought together researchers, artists, and industry practitioners to explore the creative potential of robotics.
+I co-organized <strong>Choreographic Swarms</strong>, a full-day tutorial at <em>IEEE ICRA 2024</em> that brought together researchers, artists, and industry practitioners to explore the creative potential of robotics.
 </p>
 <p>
-<strong>Workshop Highlights:</strong>
+<strong>Tutorial Highlights:</strong>
 </p>
 <ul>
 <li>Keynote talks from leading figures in robotic art and computational creativity.</li>
@@ -112,7 +112,7 @@ I was part of the organizing team for the <strong>Robot and Art Workshop</strong
 <!-- The workshop attracted a diverse audience and sparked conversations about how robotics research can contribute to culture and society beyond traditional engineering metrics. It was a rewarding experience to be part of this initiative. -->
 </p>
 <p>
-<a href="https://roboticart.org/icra2024/" class="btn btn-sm btn-outline-primary">Workshop Details →</a>
+<a href="https://roboticart.org/icra2024/" class="btn btn-sm btn-outline-primary">Tutorial Details →</a>
 </p>
 </div>
 </div>
@@ -123,7 +123,7 @@ I was part of the organizing team for the <strong>Robot and Art Workshop</strong
 <div class="row align-items-center">
 <div class="col-md-7">
 <p>
-Building on the success of the ICRA workshop, the team launched a series of <strong>Motion Composition Workshops</strong> designed to engage the general public with robotic systems in a creative and accessible way. I contributed to developing and facilitating these sessions.
+Building on the success of the ICRA tutorial, the team launched a series of <strong>Motion Composition Workshops</strong> designed to engage the general public with robotic systems in a creative and accessible way. I contributed to developing and facilitating these sessions.
 </p>
 <p>
 <strong>Workshop Format:</strong>
