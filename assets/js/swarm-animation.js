@@ -48,6 +48,8 @@
     function addStageCanvas() {
         const stageCanvas = document.createElement('canvas');
         stageCanvas.setAttribute('aria-hidden', 'true');
+        stageCanvas.style.position = 'absolute'; // takes no room on the page; sized in updateStage()
+        stageCanvas.style.pointerEvents = 'none';
         stageBox.appendChild(stageCanvas);
         return stageCanvas;
     }
@@ -108,6 +110,9 @@
     const SCENE_FADE = 0.09;           // how quickly a scene fades in and out
     const ON_STAGE_PRESENCE = 1.4;     // robots on stage stand out a little more...
     const OFF_STAGE_PRESENCE = 0.4;    // ...and the others a lot less
+    const STAGE_MARGIN_X = 30;         // the drawings may reach this far past the stage...
+    const STAGE_MARGIN_X_SMALL = 14;   // ...but narrow windows have no room left on the sides
+    const STAGE_MARGIN_Y = 44;
     const WALKER_PACE = 0.0125;        // how fast the simulated person strolls around the stage
     const WALKER_REACH_X = 0.8;        // size of their walk, relative to the stage
     const WALKER_REACH_Y = 0.55;
@@ -331,7 +336,7 @@
     };
 
     // The stage in screen coordinates: its box, the ellipse the robots stay in, and the
-    // canvas frame, which reaches a little further so that nothing is cut off at the edge
+    // frame of its canvases, which reaches a little further so that nothing is cut off
     const stage = {
         left: 0, top: 0, width: 0, height: 0,
         x: 0, y: 0, rx: 1, ry: 1,
@@ -365,12 +370,24 @@
             walker.trail.forEach((p) => { p.x += dx; p.y += dy; });
         }
 
-        const frame = sketch.getBoundingClientRect();
+        // Size the canvases here rather than in the stylesheet, and always from the stage box,
+        // never from their own size: that way they can't grow out of control
+        const marginX = window.innerWidth >= 1000 ? STAGE_MARGIN_X : STAGE_MARGIN_X_SMALL;
+        const frame = {
+            left: box.left - marginX,
+            top: box.top - STAGE_MARGIN_Y,
+            width: box.width + 2 * marginX,
+            height: box.height + 2 * STAGE_MARGIN_Y,
+        };
         const scale = Math.min(2, window.devicePixelRatio || 1);
         if (frame.width !== stage.frame.width || frame.height !== stage.frame.height || scale !== stage.scale) {
             (stageOnly ? [canvas, sketch] : [sketch]).forEach((layer) => {
                 layer.width = Math.round(frame.width * scale);
                 layer.height = Math.round(frame.height * scale);
+                layer.style.left = `${-marginX}px`;
+                layer.style.top = `${-STAGE_MARGIN_Y}px`;
+                layer.style.width = `${frame.width}px`;
+                layer.style.height = `${frame.height}px`;
             });
         }
 
@@ -382,7 +399,7 @@
         stage.y = box.top + box.height / 2;
         stage.rx = Math.max(1, box.width / 2 - 16);
         stage.ry = Math.max(1, box.height / 2 - 14);
-        stage.frame = { left: frame.left, top: frame.top, width: frame.width, height: frame.height };
+        stage.frame = frame;
         stage.scale = scale;
     }
 

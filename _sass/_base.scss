@@ -1636,23 +1636,7 @@ mjx-container[jax="CHTML"][display="true"] {
 }
 
 .robot-stage {
-  --bleed-x: 14px; // how far the drawings may reach past the stage
-  --bleed-y: 44px;
-
-  position: relative;
-
-  @media (min-width: 1000px) {
-    --bleed-x: 30px;
-  }
-
-  canvas {
-    position: absolute;
-    top: calc(-1 * var(--bleed-y));
-    left: calc(-1 * var(--bleed-x));
-    width: calc(100% + 2 * var(--bleed-x));
-    height: calc(100% + 2 * var(--bleed-y));
-    pointer-events: none;
-  }
+  position: relative; // the script adds its canvases here, and sizes them itself
 
   @media (max-width: 768px) {
     display: none;
