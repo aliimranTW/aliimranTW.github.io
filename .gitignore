@@ -12,3 +12,5 @@ node_modules/
 vendor
 .idea
 .venv
+# mock-ups saved by the Claude app
+Claude outputs/

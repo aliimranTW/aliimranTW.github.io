@@ -38,8 +38,29 @@ I am currently a PhD candidate at <a href='https://initrobots.ca'>Lab INIT Robot
 
 
 <!-- I build human-centric multi-robot systems that can operate safely in shared spaces. -->
-My work combines AI for collaborative perception with real-world deployment—often on embedded hardware (e.g., NVIDIA Jetson)—and hands-on robot prototyping. I also enjoy teaching and mentoring. I have taught robotics to undergraduates and supervised master’s students.
+These days I work on multi-robot dynamic SLAM: helping a team of robots keep track of where they are when nothing around them stands still, people least of all. I like taking things all the way to real robots, often on embedded hardware (e.g., NVIDIA Jetson). I also enjoy teaching and mentoring. I have taught robotics to undergraduates and supervised master’s students.
 
-<p class="swarm-hint">Move your mouse around to play with the swarm. Watch them flock using simple swarming rules like attraction and repulsion. :)</p>
+<!-- The swarm acts these questions out in .robot-stage: see "Scenes" in assets/js/swarm-animation.js -->
+<section class="robot-questions" aria-labelledby="robot-questions-title">
+  <div>
+    <h2 id="robot-questions-title">Three questions my robots keep asking</h2>
+    <ul>
+      <li class="robot-question" data-scene="predict">
+        <button type="button" aria-pressed="false">“What will that person do next?”</button>
+        <p>They share what they see and agree on an answer. <a href="https://doi.org/10.1109/LRA.2025.3566610">RA-L 2025</a></p>
+      </li>
+      <li class="robot-question" data-scene="teammates">
+        <button type="button" aria-pressed="false">“Where are my teammates?”</button>
+        <p>I compared four ways to find out, from infrared to a foundation model. <a href="https://doi.org/10.1007/s11721-025-00256-z">Swarm Intelligence 2026</a></p>
+      </li>
+      <li class="robot-question" data-scene="map">
+        <button type="button" aria-pressed="false">“So where is everyone?”</button>
+        <p>Robots and people, on one shared map. <em>Working on it</em></p>
+      </li>
+    </ul>
+    <p class="robot-questions-hint">Pick a question and watch the swarm answer it.<span class="swarm-hint"> Or just move your mouse around: you are the person. :)</span></p>
+  </div>
+  <div class="robot-stage"></div>
+</section>
 
 <!-- I work on human-centric multi-robot systems that can operate safely around people. I build and deploy AI for perception and prediction on real robots (often on embedded hardware like NVIDIA Jetson), and I enjoy teaching and mentoring. -->
